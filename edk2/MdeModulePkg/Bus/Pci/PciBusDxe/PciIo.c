@@ -110,7 +110,7 @@ PciIoVerifyBarAccess (
 
   Width = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & 0x03);
 
-  if ((*Offset + Count * (UINTN)(1 << Width)) - 1 >= PciIoDevice->PciBar[BarIndex].Length) {
+  if ((*Offset + Count * (UINTN)(1ULL << Width)) - 1 >= PciIoDevice->PciBar[BarIndex].Length) {
     return EFI_INVALID_PARAMETER;
   }
 
@@ -152,7 +152,7 @@ PciIoVerifyConfigAccess (
   Width = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & 0x03);
 
   if (PciIoDevice->IsPciExp) {
-    if ((*Offset + Count * (UINTN)(1 << Width)) - 1 >= PCI_EXP_MAX_CONFIG_OFFSET) {
+    if ((*Offset + Count * (UINTN)(1ULL << Width)) - 1 >= PCI_EXP_MAX_CONFIG_OFFSET) {
       return EFI_UNSUPPORTED;
     }
 
@@ -160,7 +160,7 @@ PciIoVerifyConfigAccess (
     *Offset      = EFI_PCI_ADDRESS (PciIoDevice->BusNumber, PciIoDevice->DeviceNumber, PciIoDevice->FunctionNumber, 0);
     *Offset      = (*Offset) | ExtendOffset;
   } else {
-    if ((*Offset + Count * (UINTN)(1 << Width)) - 1 >= PCI_MAX_CONFIG_OFFSET) {
+    if ((*Offset + Count * (UINTN)(1ULL << Width)) - 1 >= PCI_MAX_CONFIG_OFFSET) {
       return EFI_UNSUPPORTED;
     }
 
@@ -444,8 +444,8 @@ PciIoMemRead (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if ((Offset & ((1 << (Width & 0x03)) - 1)) != 0) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
-      Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
+      Width = (EFI_PCI_IO_PROTOCOL_WIDTH) (Width & (~0x03));
     }
   }
 
@@ -522,8 +522,8 @@ PciIoMemWrite (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if ((Offset & ((1 << (Width & 0x03)) - 1)) != 0) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
-      Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
+      Width = (EFI_PCI_IO_PROTOCOL_WIDTH) (Width & (~0x03));
     }
   }
 
@@ -600,8 +600,8 @@ PciIoIoRead (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if ((Offset & ((1 << (Width & 0x03)) - 1)) != 0) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
-      Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
+      Width = (EFI_PCI_IO_PROTOCOL_WIDTH) (Width & (~0x03));
     }
   }
 
@@ -678,8 +678,8 @@ PciIoIoWrite (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if ((Offset & ((1 << (Width & 0x03)) - 1)) != 0) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
-      Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
+      Width = (EFI_PCI_IO_PROTOCOL_WIDTH) (Width & (~0x03));
     }
   }
 
@@ -747,8 +747,8 @@ PciIoConfigRead (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if ((Offset & ((1 << (Width & 0x03)) - 1)) != 0) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
-      Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
+      Width = (EFI_PCI_IO_PROTOCOL_WIDTH) (Width & (~0x03));
     }
   }
 
@@ -816,8 +816,8 @@ PciIoConfigWrite (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if ((Offset & ((1 << (Width & 0x03)) - 1)) != 0) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
-      Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
+      Width = (EFI_PCI_IO_PROTOCOL_WIDTH) (Width & (~0x03));
     }
   }
 
@@ -916,7 +916,7 @@ PciIoCopyMem (
   //
   if (FeaturePcdGet (PcdUnalignedPciIoEnable)) {
     if (((SrcOffset & ((1 << (Width & 0x03)) - 1)) != 0) || ((DestOffset & ((1 << (Width & 0x03)) - 1)) != 0)) {
-      Count *=  (UINTN)(1 << (Width & 0x03));
+      Count *=  (UINTN)(1ULL << (Width & 0x03));
       Width  = (EFI_PCI_IO_PROTOCOL_WIDTH)(Width & (~0x03));
     }
   }
@@ -1482,7 +1482,7 @@ SupportPaletteSnoopAttributes (
     //
     if (Operation == EfiPciIoAttributeOperationDisable) {
       PCI_ENABLE_COMMAND_REGISTER (Temp, EFI_PCI_COMMAND_VGA_PALETTE_SNOOP);
-      Temp->Attributes |= EFI_PCI_COMMAND_VGA_PALETTE_SNOOP;
+      Temp->Attributes |= (UINT64)EFI_PCI_COMMAND_VGA_PALETTE_SNOOP;
     } else {
       return EFI_UNSUPPORTED;
     }

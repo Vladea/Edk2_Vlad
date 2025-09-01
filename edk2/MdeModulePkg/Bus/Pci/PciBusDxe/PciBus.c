@@ -27,7 +27,7 @@ EFI_DRIVER_BINDING_PROTOCOL  gPciBusDriverBinding = {
   NULL
 };
 
-EFI_HANDLE                                    gPciHostBrigeHandles[PCI_MAX_HOST_BRIDGE_NUM];
+EFI_HANDLE                                    gPciHostBridgeHandles[PCI_MAX_HOST_BRIDGE_NUM];
 EFI_INCOMPATIBLE_PCI_DEVICE_SUPPORT_PROTOCOL  *gIncompatiblePciDeviceSupport = NULL;
 UINTN                                         gPciHostBridgeNumber           = 0;
 BOOLEAN                                       gFullEnumeration               = TRUE;
@@ -350,13 +350,17 @@ PciBusDriverBindingStart (
                     );
 
     if (!EFI_ERROR (Status)) {
+      DEBUG ((DEBUG_INFO, " PciEnumerator - start\n"));
       Status = PciEnumerator (Controller, PciRootBridgeIo->ParentHandle);
+      DEBUG ((DEBUG_INFO, " PciEnumerator - end with status %r\n", Status));
     }
   } else {
     //
     // If PCI bus has already done the full enumeration, never do it again
     //
+    DEBUG ((DEBUG_INFO, " PciEnumeratorLight - start\n"));
     Status = PciEnumeratorLight (Controller);
+    DEBUG ((DEBUG_INFO, " PciEnumeratorLight - end with status %r\n", Status));
   }
 
   if (EFI_ERROR (Status)) {
@@ -366,7 +370,9 @@ PciBusDriverBindingStart (
   //
   // Start all the devices under the entire host bridge.
   //
+  DEBUG ((DEBUG_INFO, " StartPciDevices - start\n"));
   StartPciDevices (Controller);
+  DEBUG ((DEBUG_INFO, " StartPciDevices - end with status %r\n", Status));
 
   if (gFullEnumeration) {
     gFullEnumeration = FALSE;
@@ -377,6 +383,7 @@ PciBusDriverBindingStart (
                     EFI_NATIVE_INTERFACE,
                     NULL
                     );
+    DEBUG ((DEBUG_INFO, " PciEnumerator - gFullEnumeration = %d - End, gEfiPciEnumerationCompleteProtocolGuid be Installed\n", gFullEnumeration));
     ASSERT_EFI_ERROR (Status);
   }
 

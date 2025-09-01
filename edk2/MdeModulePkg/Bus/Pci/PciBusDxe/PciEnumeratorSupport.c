@@ -125,6 +125,17 @@ PciPciDeviceInfoCollector (
         // go to next device if there is no Function 0
         //
         break;
+      /* Insyde do this.
+      if (EFI_ERROR (Status)) {
+        if (Func == 0) {
+          //
+          // go to next device if there is no Function 0
+          //
+          break;
+        }
+        continue;
+      }
+       */
       }
 
       if (!EFI_ERROR (Status)) {
@@ -144,7 +155,7 @@ PciPciDeviceInfoCollector (
                    Func,
                    &PciIoDevice
                    );
-
+        DEBUG ((DEBUG_INFO, " %02x/%02x/%02x PciSearchDevice Status %r, VID 0x%04x, DID 0x%04x\n", StartBusNumber, Device, Func, Status, Pci.Hdr.VendorId, Pci.Hdr.DeviceId));
         //
         // Recursively scan PCI busses on the other side of PCI-PCI bridges
         //
@@ -252,6 +263,7 @@ PciSearchDevice (
         InitializeP2C (PciIoDevice);
       }
     } else {
+      DEBUG ((DEBUG_INFO, " %02x/%02x/%02x PCI device found\n", Bus, Device, Func));
       //
       // Create private data for Pci Device
       //
@@ -262,8 +274,10 @@ PciSearchDevice (
                       Device,
                       Func
                       );
+      DEBUG ((DEBUG_INFO, " GatherDeviceInfo - 0x%lx\n", PciIoDevice));
     }
   } else {
+    DEBUG ((DEBUG_INFO, " %02x/%02x/%02x PCI bridge found\n", Bus, Device, Func));
     //
     // Create private data for PPB
     //
@@ -274,7 +288,7 @@ PciSearchDevice (
                     Device,
                     Func
                     );
-
+    DEBUG ((DEBUG_INFO, " GatherPpbInfo - bridge 0x%02x/0x%02x/0x%02x at 0x%lx\n", Bus, Device, Func, PciIoDevice));
     //
     // Special initialization for PPB including making the PPB quiet
     //
@@ -1008,34 +1022,34 @@ PciSetDeviceAttribute (
   Attributes = 0;
 
   if ((Command & EFI_PCI_COMMAND_IO_SPACE) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_IO;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_IO;
   }
 
   if ((Command & EFI_PCI_COMMAND_MEMORY_SPACE) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_MEMORY;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_MEMORY;
   }
 
   if ((Command & EFI_PCI_COMMAND_BUS_MASTER) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_BUS_MASTER;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_BUS_MASTER;
   }
 
   if ((Command & EFI_PCI_COMMAND_VGA_PALETTE_SNOOP) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_PALETTE_IO;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_PALETTE_IO;
   }
 
   if ((BridgeControl & EFI_PCI_BRIDGE_CONTROL_ISA) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_ISA_IO;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_ISA_IO;
   }
 
   if ((BridgeControl & EFI_PCI_BRIDGE_CONTROL_VGA) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_IO;
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_MEMORY;
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_PALETTE_IO;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_IO;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_MEMORY;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_PALETTE_IO;
   }
 
   if ((BridgeControl & EFI_PCI_BRIDGE_CONTROL_VGA_16) != 0) {
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_IO_16;
-    Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_PALETTE_IO_16;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_IO_16;
+    Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_PALETTE_IO_16;
   }
 
   if (Option == EFI_SET_SUPPORTS) {
@@ -1047,17 +1061,17 @@ PciSetDeviceAttribute (
                            EFI_PCI_IO_ATTRIBUTE_DUAL_ADDRESS_CYCLE);
 
     if (IS_PCI_LPC (&PciIoDevice->Pci)) {
-      Attributes |= EFI_PCI_IO_ATTRIBUTE_ISA_MOTHERBOARD_IO;
-      Attributes |= (mReserveIsaAliases ? (UINT64)EFI_PCI_IO_ATTRIBUTE_ISA_IO : \
-                     (UINT64)EFI_PCI_IO_ATTRIBUTE_ISA_IO_16);
+        Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_ISA_MOTHERBOARD_IO;
+        Attributes |= (UINT64)(mReserveIsaAliases ? EFI_PCI_IO_ATTRIBUTE_ISA_IO : \
+                                                    EFI_PCI_IO_ATTRIBUTE_ISA_IO_16);
     }
 
     if (IS_PCI_BRIDGE (&PciIoDevice->Pci) || IS_CARDBUS_BRIDGE (&PciIoDevice->Pci)) {
       //
       // For bridge, it should support IDE attributes
       //
-      Attributes |= EFI_PCI_IO_ATTRIBUTE_IDE_SECONDARY_IO;
-      Attributes |= EFI_PCI_IO_ATTRIBUTE_IDE_PRIMARY_IO;
+      Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_IDE_SECONDARY_IO;
+      Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_IDE_PRIMARY_IO;
 
       if (mReserveVgaAliases) {
         Attributes &= ~(UINT64)(EFI_PCI_IO_ATTRIBUTE_VGA_IO_16 | \
@@ -1068,19 +1082,19 @@ PciSetDeviceAttribute (
       }
     } else {
       if (IS_PCI_IDE (&PciIoDevice->Pci)) {
-        Attributes |= EFI_PCI_IO_ATTRIBUTE_IDE_SECONDARY_IO;
-        Attributes |= EFI_PCI_IO_ATTRIBUTE_IDE_PRIMARY_IO;
+        Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_IDE_SECONDARY_IO;
+        Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_IDE_PRIMARY_IO;
       }
 
       if (IS_PCI_VGA (&PciIoDevice->Pci)) {
-        Attributes |= EFI_PCI_IO_ATTRIBUTE_VGA_MEMORY;
-        Attributes |= (mReserveVgaAliases ? (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_IO : \
-                       (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_IO_16);
+        Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_VGA_MEMORY;
+        Attributes |= (UINT64)(mReserveVgaAliases ? EFI_PCI_IO_ATTRIBUTE_VGA_IO : \
+                                                    EFI_PCI_IO_ATTRIBUTE_VGA_IO_16);
       }
     }
 
     PciIoDevice->Supports  = Attributes;
-    PciIoDevice->Supports &= ((PciIoDevice->Parent->Supports) | \
+    PciIoDevice->Supports &= (UINT64)( (PciIoDevice->Parent->Supports) | \
                               EFI_PCI_IO_ATTRIBUTE_IO | EFI_PCI_IO_ATTRIBUTE_MEMORY | \
                               EFI_PCI_IO_ATTRIBUTE_BUS_MASTER);
   } else {
@@ -1091,7 +1105,7 @@ PciSetDeviceAttribute (
     // fields is not from the the ROM BAR of the PCI controller.
     //
     if (!PciIoDevice->EmbeddedRom) {
-      Attributes |= EFI_PCI_IO_ATTRIBUTE_EMBEDDED_ROM;
+      Attributes |= (UINT64)EFI_PCI_IO_ATTRIBUTE_EMBEDDED_ROM;
     }
 
     PciIoDevice->Attributes = Attributes;
@@ -2851,7 +2865,17 @@ ResetAllPpbBusNumber (
         //
         break;
       }
-
+  /* Insyde do so
+      if (EFI_ERROR (Status)) {
+        if (Func == 0) {
+          //
+          // go to next device if there is no Function 0
+          //
+          break;
+        }
+        continue;
+      }
+  */
       if (!EFI_ERROR (Status) && (IS_PCI_BRIDGE (&Pci))) {
         Register = 0;
         Address  = EFI_PCI_ADDRESS (StartBusNumber, Device, Func, 0x18);

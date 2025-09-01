@@ -48,6 +48,7 @@ PciEnumerator (
   //
   // Notify the pci bus enumeration is about to begin
   //
+  DEBUG ((DEBUG_INFO, " NotifyPhase - EfiPciHostBridgeBeginEnumeration\n"));
   Status = NotifyPhase (PciResAlloc, EfiPciHostBridgeBeginEnumeration);
 
   if (EFI_ERROR (Status)) {
@@ -57,7 +58,9 @@ PciEnumerator (
   //
   // Start the bus allocation phase
   //
+  DEBUG ((DEBUG_INFO, " PciHostBridgeEnumerator - start\n"));
   Status = PciHostBridgeEnumerator (PciResAlloc);
+  DEBUG ((DEBUG_INFO, " PciHostBridgeEnumerator - end with status %r\n", Status));
 
   if (EFI_ERROR (Status)) {
     return Status;
@@ -66,7 +69,9 @@ PciEnumerator (
   //
   // Submit the resource request
   //
+  DEBUG ((DEBUG_INFO, " PciHostBridgeResourceAllocator - start\n"));
   Status = PciHostBridgeResourceAllocator (PciResAlloc);
+  DEBUG ((DEBUG_INFO, " PciHostBridgeResourceAllocator - end with status %r\n", Status));
 
   if (EFI_ERROR (Status)) {
     return Status;
@@ -75,6 +80,7 @@ PciEnumerator (
   //
   // Notify the pci bus enumeration is about to complete
   //
+  DEBUG ((DEBUG_INFO, " NotifyPhase - EfiPciHostBridgeEndEnumeration\n"));
   Status = NotifyPhase (PciResAlloc, EfiPciHostBridgeEndEnumeration);
 
   if (EFI_ERROR (Status)) {
@@ -84,7 +90,9 @@ PciEnumerator (
   //
   // Process P2C
   //
+  DEBUG ((DEBUG_INFO, " PciHostBridgeP2CProcess - start\n"));
   Status = PciHostBridgeP2CProcess (PciResAlloc);
+  DEBUG ((DEBUG_INFO, " PciHostBridgeP2CProcess - end with status %r\n", Status));
 
   if (EFI_ERROR (Status)) {
     return Status;
@@ -93,7 +101,9 @@ PciEnumerator (
   //
   // Process attributes for devices on this host bridge
   //
+  DEBUG ((DEBUG_INFO, " PciHostBridgeDeviceAttribute - start\n"));
   Status = PciHostBridgeDeviceAttribute (PciResAlloc);
+  DEBUG ((DEBUG_INFO, " PciHostBridgeDeviceAttribute - end with status %r\n", Status));
   if (EFI_ERROR (Status)) {
     return Status;
   }
@@ -924,7 +934,7 @@ PciHostBridgeAdjustAllocation (
   IN  UINT64             PMem64ResStatus
   )
 {
-  BOOLEAN                                        AllocationAjusted;
+  BOOLEAN                                        AllocationAdjusted;
   PCI_RESOURCE_NODE                              *PciResNode;
   PCI_RESOURCE_NODE                              *ResPool[5];
   PCI_IO_DEVICE                                  *RemovedPciDev[5];
@@ -951,7 +961,7 @@ PciHostBridgeAdjustAllocation (
   ResStatus[3] = Mem64ResStatus;
   ResStatus[4] = PMem64ResStatus;
 
-  AllocationAjusted = FALSE;
+  AllocationAdjusted = FALSE;
 
   for (ResType = 0; ResType < 5; ResType++) {
     if (ResStatus[ResType] == EFI_RESOURCE_SATISFIED) {
@@ -1021,7 +1031,7 @@ PciHostBridgeAdjustAllocation (
       // Add it to the array and indicate at least a device has been rejected
       //
       RemovedPciDev[RemovedPciDevNum++] = PciResNode->PciDev;
-      AllocationAjusted                 = TRUE;
+      AllocationAdjusted                 = TRUE;
     }
   }
 
@@ -1029,7 +1039,7 @@ PciHostBridgeAdjustAllocation (
   // End for
   //
 
-  if (AllocationAjusted) {
+  if (AllocationAdjusted) {
     return EFI_SUCCESS;
   } else {
     return EFI_ABORTED;
@@ -1046,7 +1056,7 @@ PciHostBridgeAdjustAllocation (
   @param PMem32Node       Pointer to instance of 32-bit Pmemory resource node
   @param Mem64Node        Pointer to instance of 64-bit memory resource node
   @param PMem64Node       Pointer to instance of 64-bit Pmemory resource node
-  @param Config           Output buffer holding new constructed APCI resource requestor
+  @param Config           Output buffer holding new constructed ACPI resource requestor
 
   @retval EFI_SUCCESS           Successfully constructed ACPI resource.
   @retval EFI_OUT_OF_RESOURCES  No memory available.
@@ -2149,7 +2159,7 @@ SearchHostBridgeHandle (
 
   HostBridgeHandle = PciRootBridgeIo->ParentHandle;
   for (Index = 0; Index < gPciHostBridgeNumber; Index++) {
-    if (HostBridgeHandle == gPciHostBrigeHandles[Index]) {
+    if (HostBridgeHandle == gPciHostBridgeHandles[Index]) {
       return TRUE;
     }
   }
@@ -2179,13 +2189,13 @@ AddHostBridgeEnumerator (
   }
 
   for (Index = 0; Index < gPciHostBridgeNumber; Index++) {
-    if (HostBridgeHandle == gPciHostBrigeHandles[Index]) {
+    if (HostBridgeHandle == gPciHostBridgeHandles[Index]) {
       return EFI_ABORTED;
     }
   }
 
   if (Index < PCI_MAX_HOST_BRIDGE_NUM) {
-    gPciHostBrigeHandles[Index] = HostBridgeHandle;
+    gPciHostBridgeHandles[Index] = HostBridgeHandle;
     gPciHostBridgeNumber++;
   }
 

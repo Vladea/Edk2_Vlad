@@ -1,4 +1,7 @@
 ## @file
+##
+#  Component description file for PciBus module.
+#
 #  The PCI bus driver will probe all PCI devices and allocate MMIO and IO space for these devices.
 #  Please use PCD feature flag PcdPciBusHotplugDeviceSupport to enable hot plug supporting.
 #
