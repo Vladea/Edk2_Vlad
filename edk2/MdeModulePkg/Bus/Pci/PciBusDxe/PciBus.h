@@ -305,7 +305,7 @@ extern EFI_COMPONENT_NAME_PROTOCOL                   gPciBusComponentName;
 extern EFI_COMPONENT_NAME2_PROTOCOL                  gPciBusComponentName2;
 extern BOOLEAN                                       gFullEnumeration;
 extern UINTN                                         gPciHostBridgeNumber;
-extern EFI_HANDLE                                    gPciHostBrigeHandles[PCI_MAX_HOST_BRIDGE_NUM];
+extern EFI_HANDLE                                    gPciHostBridgeHandles[PCI_MAX_HOST_BRIDGE_NUM];
 extern UINT64                                        gAllOne;
 extern UINT64                                        gAllZero;
 extern EFI_PCI_PLATFORM_PROTOCOL                     *gPciPlatformProtocol;

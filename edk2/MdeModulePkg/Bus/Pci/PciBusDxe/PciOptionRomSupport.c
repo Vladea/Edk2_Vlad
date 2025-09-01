@@ -544,6 +544,9 @@ LoadOpRomImage (
   PciDevice->EmbeddedRom    = TRUE;
   PciDevice->PciIo.RomSize  = RomImageSize;
   PciDevice->PciIo.RomImage = RomInMemory;
+  if (!EFI_ERROR (RetStatus)) {
+    DEBUG ((DEBUG_INFO, " OptionROM found 0x%02x/0x%02x/0x%02x, ImageAddr=0x%lx ......\n", PciDevice->BusNumber, PciDevice->DeviceNumber, PciDevice->FunctionNumber, (UINTN) RomInMemory));
+  }
 
   //
   // For OpROM read from PCI device:
