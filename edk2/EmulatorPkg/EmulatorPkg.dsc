@@ -471,6 +471,7 @@
 
   VladPkg/Dxe/TestDxe/VladTestDxe.inf
   VladPkg/Dxe/TestDxe/TestProtocol/TestProtocol.inf
+  VladPkg/Application/BootOrderRead/BootOrderRead.inf
 
   MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
   MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
