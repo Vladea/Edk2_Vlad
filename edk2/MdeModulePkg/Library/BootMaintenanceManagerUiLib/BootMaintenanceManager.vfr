@@ -20,7 +20,7 @@ formset
     guid = BOOT_MAINT_FORMSET_GUID;
 
   form formid = FORM_MAIN_ID,
-       title = STRING_TOKEN(STR_FORM_MAIN_TITLE);
+       title = STRING_TOKEN(STR_FORM_MAIN_TITLE_UPPER);
        //
        // Add this invisible text in order to indicate enter Boot Maintenance Manager form.
        // To trigger the form open action.

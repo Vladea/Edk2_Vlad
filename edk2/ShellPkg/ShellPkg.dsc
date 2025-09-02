@@ -113,6 +113,7 @@
   #
   # Build a second version of the shell with all commands integrated
   #
+  ## Mini Shell
   ShellPkg/Application/Shell/Shell.inf {
    <Defines>
       FILE_GUID = EA4BB293-2D7F-4456-A681-1F22F42CD0BC

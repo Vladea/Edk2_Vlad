@@ -19,6 +19,8 @@
                                        #language fr-FR  "Missing String"
 #string STR_FORM_MAIN_TITLE            #language en-US  "Boot Maintenance Manager"
                                        #language fr-FR  "Boot Maintenance Manager"
+#string STR_FORM_MAIN_TITLE_UPPER      #language en-US  "Boot Maintenance Manager Upper"
+                                       #language fr-FR  "Boot Maintenance Manager Upper"
 #string STR_FORM_BOOT_SETUP_TITLE      #language en-US  "Boot Options"
                                        #language fr-FR  "Boot Options"
 #string STR_BOOT_MAINT_MANAGER_HELP    #language en-US  "This selection will take you to the Boot Maintenance Manager"

@@ -40,6 +40,6 @@ VladTestProtocolEntry (
   DEBUG ((DEBUG_INFO, "[VladTestProtocol] ProtocolTest->FieldA = 0x%x\n", ProtocolTest->FieldA));
   Status = ProtocolTest->UpdateVersion(ProtocolTest, Reversion);
   DEBUG ((DEBUG_INFO, "[VladTestProtocol] After update , out func , ProtocolTest->Reversion = 0x%x\n", ProtocolTest->Revision));
-  DEBUG ((DEBUG_INFO, "%s is %s", Name, PcdGetBool(PcdLifeStatus) ? 'Live' : 'Dead'));
+  DEBUG ((DEBUG_INFO, "%s is %s\n", Name, PcdGetBool (PcdLifeStatus) ? L"Live" : L"Dead"));
   return Status;
 }
