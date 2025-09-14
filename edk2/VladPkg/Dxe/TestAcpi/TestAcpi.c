@@ -26,29 +26,44 @@ InstallSsdtTable (
   UINTN                        TableKey;
 
   // Locate the ACPI Table Protocol
-  Status = gBS->LocateProtocol(&gEfiAcpiTableProtocolGuid, NULL, (VOID **)&AcpiTableProtocol);
+  Status = gBS->LocateProtocol (
+                  &gEfiAcpiTableProtocolGuid,
+                  NULL,
+                  (VOID **)&AcpiTableProtocol
+                  );
+
   if (EFI_ERROR(Status)) {
     DEBUG((EFI_D_ERROR, "%a, Failed to locate ACPI Table Protocol: %r\n", __func__, Status));
     return Status;
   }
 
   // Locate the SSDT table from the firmware volume using GetSectionFromFv
-  Status = GetSectionFromFv(&gEfiCallerIdGuid, EFI_SECTION_RAW, 0, (VOID **)&SsdtTable, &SsdtTableSize);
+  Status = GetSectionFromFv (
+              &gEfiCallerIdGuid,
+              EFI_SECTION_RAW,
+              0,
+              (VOID **)&SsdtTable,
+              &SsdtTableSize);
   if (EFI_ERROR(Status)) {
     DEBUG((EFI_D_ERROR, "%a, Failed to get SSDT table from firmware volume: %r\n", __func__, Status));
     return Status;
   }
 
   // Install the SSDT table
-  Status = AcpiTableProtocol->InstallAcpiTable(AcpiTableProtocol, SsdtTable, SsdtTable->Length, &TableKey);
+  Status = AcpiTableProtocol->InstallAcpiTable (
+                                AcpiTableProtocol,
+                                SsdtTable,
+                                SsdtTable->Length,
+                                &TableKey
+                                );
   if (EFI_ERROR(Status)) {
     DEBUG((EFI_D_ERROR, "%a, Failed to install SSDT table: %r\n", __func__, Status));
-    FreePool(SsdtTable);
+    FreePool (SsdtTable);
     return Status;
   }
 
   DEBUG((EFI_D_ERROR, "%a, SSDT table installed successfully\n", __func__));
-  FreePool(SsdtTable);
+  FreePool (SsdtTable);
   return EFI_SUCCESS;
 }
 
@@ -60,5 +75,5 @@ TestAcpiEntryPoint (
   )
 {
   DEBUG((EFI_D_ERROR, "%a, entered\n", __func__));
-  return InstallSsdtTable(ImageHandle, SystemTable);
+  return InstallSsdtTable (ImageHandle, SystemTable);
 }
