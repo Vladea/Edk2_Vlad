@@ -11,6 +11,8 @@ DefinitionBlock (
   "OEMTABLE",     // OEM Table ID
   0x00000001      // OEM Revision
   )
-{  
+{
+  #include "AslName.asl"
+  #include "OperationRegion2Field.asl"
   #include "InstallSSDT.asl"
 }

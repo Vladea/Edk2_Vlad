@@ -27,6 +27,7 @@
   BaseLib
   DxeServicesLib
   UefiDriverEntryPoint
+  BaseMemoryLib
 
 [Protocols]
   gEfiAcpiTableProtocolGuid
