@@ -28,3 +28,8 @@ _________ Offset__+____________________OPR1_____________________|_Offset _______
 
                   | 8 bits | 8 bits | 8 bits  |4bits|  12 bits  |
 */
+
+
+
+// Io OperationRegion Sample
+  OperationRegion(DB)
