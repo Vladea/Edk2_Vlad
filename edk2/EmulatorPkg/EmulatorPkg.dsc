@@ -472,6 +472,7 @@
   VladPkg/Dxe/TestDxe/VladTestDxe.inf
   VladPkg/Dxe/TestDxe/TestProtocol/TestProtocol.inf
   VladPkg/Application/BootOrderRead/BootOrderRead.inf
+  ## VladPkg/Application/DumpCmos/DumpCmos.inf        ##Emulator does not support IoLib
 
   MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
   MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf

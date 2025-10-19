@@ -183,6 +183,7 @@ INF  EmulatorPkg/EmuSnpDxe/EmuSnpDxe.inf
 INF  VladPkg/Dxe/TestDxe/VladTestDxe.inf
 INF  VladPkg/Dxe/TestDxe/TestProtocol/TestProtocol.inf
 INF  VladPkg/Application/BootOrderRead/BootOrderRead.inf
+##INF  VladPkg/Application/DumpCmos/DumpCmos.inf       ##Emulator does not support IoLib
 
 INF  MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
 INF  MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
