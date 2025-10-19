@@ -37,6 +37,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   MdeModulePkg/MdeModulePkg.dec
+  VladPkg/VladPkg.dec
 
 [LibraryClasses]
   DevicePathLib
@@ -98,6 +99,7 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdTestKeyUsed                       ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdCapsuleOnDiskSupport              ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdPlatformRecoverySupport           ## CONSUMES
+  gVladPkgTokenSpaceGuid.PcdOvmfPlatformBootTimeOut                       ## CONSUMES
 
 [Depex]
   TRUE

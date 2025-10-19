@@ -52,6 +52,11 @@
   gVladPkgTokenSpaceGuid.PcdAmdMmioAbove4GLimit|0xFFFFFFFFFFFFFFFF|UINT64|0x000AC003
 ### @endcond
 
+## The number of seconds that the firmware will wait before initiating the original default boot selection.
+#  A value of 0 indicates that the default boot selection is to be initiated immediately on boot.
+#  The value of 0xFFFF then firmware will wait for user input before booting.
+# @Prompt Boot Timeout (s)
+  gVladPkgTokenSpaceGuid.PcdOvmfPlatformBootTimeOut|0xFFFF|UINT16|0x000AC004
 
 [Protocols]
   ## Include/Protocol/VladProtocolInfo.h
