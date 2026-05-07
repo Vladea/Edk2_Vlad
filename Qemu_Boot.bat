@@ -7,19 +7,19 @@ REM 可配置变量 - 根据需要修改这些值
 REM =============================================
 
 REM QEMU可执行文件路径
-set QEMU_EXE=F:\Program Files\qemu\qemu-system-x86_64.exe
+set QEMU_EXE=D:\BIOS\Uefi_Edk2\Qemu\qemu-system-x86_64.exe
 
 REM 机器类型和固件
 set MACHINE_TYPE=q35
-set OVMF_PATH=F:\VirtualMachines\Ovmf_Ubuntu\OVMF.fd
-set HDA_PATH=fat:rw:F:\OvmfTemp
+set OVMF_PATH=D:\BIOS\Uefi_Edk2\Qemu\path\to\OVMF.fd
+set HDA_PATH=fat:rw:E:\OvmfTemp
 
 REM 内存和CPU配置
 set MEMORY=8192
 set CPU_TOPOLOGY=8,cores=8,sockets=1,threads=1
 
 REM 主磁盘镜像
-set DISK_IMAGE=F:\VirtualMachines\Ovmf_Ubuntu\ubuntu-disk.qcow2
+set DISK_IMAGE=D:\BIOS\Uefi_Edk2\Qemu\path\to\ubuntu-disk.qcow2
 set DISK_FORMAT=qcow2
 
 REM 显示配置
@@ -36,10 +36,10 @@ set AUDIO_DEVICE=AC97
 set USB_TABLET=usb-tablet
 
 REM 串口日志 - 确保路径存在且有写入权限
-set SERIAL_LOG=F:\VirtualMachines\Ovmf_Ubuntu\serial.log
+set SERIAL_LOG=D:\BIOS\Uefi_Edk2\Qemu\path\to\serial.log
 
 REM NVMe存储配置
-set NVME_IMAGE=F:\VirtualMachines\Ovmf_Ubuntu\nvme.raw
+set NVME_IMAGE=D:\BIOS\Uefi_Edk2\Qemu\path\to\nvme.raw
 set NVME_ID=nvm
 set NVME_SERIAL=deadbeef
 

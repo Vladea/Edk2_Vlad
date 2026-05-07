@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "uefiruntimeservicestablelib.h": "c",
+        "uefilib.h": "c",
+        "pci22.h": "c",
+        "printlib.h": "c",
+        "*.inc": "c",
+        "uefiapplicationentrypoint.h": "c",
+        "uefibootservicestablelib.h": "c"
+    }
+}

@@ -950,6 +950,7 @@
   VladPkg/Dxe/TestDxe/TestProtocol/TestProtocol.inf
   VladPkg/Application/BootOrderRead/BootOrderRead.inf
   VladPkg/Application/DumpCmos/DumpCmos.inf
+  VladPkg/Application/EsrtDump/EsrtDump.inf
 
 
   #

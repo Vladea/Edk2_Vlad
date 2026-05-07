@@ -1,0 +1,38 @@
+## @file
+#  UEFI Application to dump ESRT information.
+#
+#  Copyright (c) 2026, Vlad Personal. All rights reserved.<BR>
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION                    = 0x00010006
+  BASE_NAME                      = EsrtDump
+  FILE_GUID                      = 8e2c5b2f-5f3a-4b3a-9c2a-1c3f5a8d7e9b
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = EsrtDumpEntry
+
+[Sources]
+  EsrtDump.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  PrintLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+
+[Guids]
+  gEfiSystemResourceTableGuid                # Used to find ESRT
+
+[Protocols]
+  gEfiFirmwareManagementProtocolGuid         ## SOMETIMES_CONSUMES ## PROTOCOL
+
+[Depex]
+  TRUE

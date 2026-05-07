@@ -338,6 +338,7 @@ INF  VladPkg/Dxe/TestDxe/VladTestDxe.inf
 INF  VladPkg/Dxe/TestDxe/TestProtocol/TestProtocol.inf
 INF  VladPkg/Application/BootOrderRead/BootOrderRead.inf
 INF  VladPkg/Application/DumpCmos/DumpCmos.inf
+INF  VladPkg/Application/EsrtDump/EsrtDump.inf
 
 #
 # Hash2 Protocol producer
