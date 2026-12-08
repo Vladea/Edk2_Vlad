@@ -35,8 +35,16 @@ set USB_CONTROLLER=qemu-xhci,id=xhci
 set AUDIO_DEVICE=AC97
 set USB_TABLET=usb-tablet
 
-REM 串口日志 - 确保路径存在且有写入权限
-set SERIAL_LOG=D:\BIOS\Uefi_Edk2\Qemu\path\to\serial.log
+REM 串口日志 - 每次运行生成独立文件, 不覆盖上一次的 log
+REM 文件名格式: serial_<yyyyMMdd_HHmmss>.log
+set "LOG_DIR=D:\BIOS\Uefi_Edk2\Qemu\path\Log"
+if not exist "%LOG_DIR%" mkdir "%LOG_DIR%"
+REM 时间戳用 PowerShell 取, 避免 %date%/%time% 受区域格式影响(小时<10时是空格)
+set "STAMP="
+for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"`) do set "STAMP=%%i"
+if not defined STAMP set "STAMP=%RANDOM%"
+set "SERIAL_LOG=%LOG_DIR%\serial_%STAMP%.log"
+echo Serial log: "%SERIAL_LOG%"
 
 REM NVMe存储配置
 set NVME_IMAGE=D:\BIOS\Uefi_Edk2\Qemu\path\to\nvme.raw
@@ -91,6 +99,10 @@ REM 执行QEMU命令
  -serial chardev:char0 ^
  -drive "file=%NVME_IMAGE%,if=none,id=%NVME_ID%" ^
  -device "nvme,serial=%NVME_SERIAL%,drive=%NVME_ID%"
+
+REM ===== 保留一份固定名字的副本, 方便写死 serial.log 的工具直接读最新一次 =====
+if exist "%SERIAL_LOG%" copy /y "%SERIAL_LOG%" "%LOG_DIR%\serial_latest.log" >nul
+if exist "%LOG_DIR%\serial_latest.log" echo Latest copy: "%LOG_DIR%\serial_latest.log"
 
 REM ==================Stop=======================
 pause
