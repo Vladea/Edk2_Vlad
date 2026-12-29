@@ -23,6 +23,21 @@ Edk Base Tool (optional) : https://github.com/tianocore/edk2-BaseTools-win32
 
 <br/>
 
+### Build / Boot scripts (Edk_build.bat, Qemu_Boot.bat):
+
+Both scripts derive every path from their own location (`%~dp0`), so the same files work on any machine after a git clone — no `D:\` / `E:\` hard-coded any more.
+Priority of every setting: **environment variable > local.cfg.bat > script default**.
+
+* `local.cfg.bat` — machine-local override, git-ignored. On a new machine run `Qemu_Boot.bat /initcfg` once: it writes `local.cfg.bat` already filled with the paths resolved on that machine and marks anything missing (`[MISSING]`). Then edit **only `QEMU_ROOT`** if needed, and check with `Qemu_Boot.bat /dryrun`. Template / documented defaults: `local.cfg.example.bat`.
+* `Edk_build.bat`          build OVMF X64 (default = `OvmfPkgX64.dsc`)
+* `Edk_build.bat 2`        EmulatorPkg · `Edk_build.bat 3` VladPkg
+* `Edk_build.bat /h`       help · `/dryrun` show resolved settings, no build
+* `Qemu_Boot.bat /initcfg` generate this machine's `local.cfg.bat`, then exit
+* `Qemu_Boot.bat /dryrun`  show resolved paths (with `[OK]`/`[MISSING]`), do not start QEMU
+* Toolchain is auto-detected via vswhere (VS2017 > VS2019 > VS2022) unless `BUILD_TOOLCHAIN` is preset.
+
+<br/>
+
 ### How to Build Emulator / Ovmf:
 
 
