@@ -31,7 +31,12 @@
 :: if not defined LOG_DIR    set "LOG_DIR=%QEMU_ROOT%\path\Log"
 
 :: ---- 3. Optional QEMU machine settings ----
+:: if not defined ACCEL        set "ACCEL=whpx,kernel-irqchip=off"
+:: if not defined CPU_MODEL    set "CPU_MODEL=qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt,+avx,+avx2"
 :: if not defined GPU_DEVICE   set "GPU_DEVICE=VGA,edid=on,xres=1600,yres=900"
+:: if not defined BOOT_MODE    set "BOOT_MODE=bios"
+::      BOOT_MODE: flash (pflash, NVRAM persists) or bios (-bios, volatile;
+::                 default when ACCEL is whpx)
 :: if not defined MEMORY       set "MEMORY=8192"
 :: if not defined CPU_TOPOLOGY set "CPU_TOPOLOGY=8,cores=8,sockets=1,threads=1"
 
