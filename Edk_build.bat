@@ -228,6 +228,11 @@ echo    Edk_build.bat          Build OVMF X64 (default)
 echo    Edk_build.bat 2        Build EmulatorPkg
 echo    Edk_build.bat 3        Build VladPkg
 echo    Edk_build.bat /h       Show help
+echo.
+echo  Note:
+echo    OVMF builds (DSC under OvmfPkg) also copy
+echo    Build\OvmfX64\^<TARGET^>_^<TOOLCHAIN^>\FV\OVMF.fd
+echo    to the repo root as OVMF.fd.
 echo ============================================================
 echo.
 exit /b 0
@@ -250,4 +255,29 @@ exit /b 0
 
 :note_vs_major
 set "VS_MAJOR_%1=1"
+exit /b 0
+
+:: ------------------------------------------------------------
+:: Copy the OVMF firmware image produced by the build to the
+:: repo root:  Build\OvmfX64\<TARGET>_<TOOLCHAIN>\FV\OVMF.fd
+::            -> <REPO_ROOT>\OVMF.fd
+:: <TARGET> is taken from edk2\Conf\target.txt (the build
+:: command does not pass -b, so target.txt wins).
+:: ------------------------------------------------------------
+:copy_ovmf
+set "OVMF_TARGET=DEBUG"
+for /f "tokens=2 delims==" %%b in ('findstr /b /c:"TARGET " "%WORKSPACE%\edk2\Conf\target.txt" 2^>nul') do set "OVMF_TARGET=%%b"
+set "OVMF_TARGET=%OVMF_TARGET: =%"
+set "OVMF_FD=%WORKSPACE%\Build\OvmfX64\%OVMF_TARGET%_%BUILD_TOOLCHAIN%\FV\OVMF.fd"
+if not exist "%OVMF_FD%" (
+    echo   OVMF.fd not found: %OVMF_FD%
+    echo   Skipping copy to repo root.
+    exit /b 0
+)
+copy /y "%OVMF_FD%" "%REPO_ROOT%\OVMF.fd" >nul
+if errorlevel 1 (
+    echo   WARNING: failed to copy OVMF.fd to "%REPO_ROOT%\OVMF.fd"
+    exit /b 0
+)
+echo   OVMF.fd copied to: %REPO_ROOT%\OVMF.fd
 exit /b 0
