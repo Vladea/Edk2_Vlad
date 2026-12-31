@@ -66,13 +66,24 @@ if not defined MEMORY       set "MEMORY=8192"
 if not defined CPU_TOPOLOGY set "CPU_TOPOLOGY=8,cores=8,sockets=1,threads=1"
 if not defined DISK_FORMAT  set "DISK_FORMAT=qcow2"
 if not defined ACCEL        set "ACCEL=whpx,kernel-irqchip=off"
-rem Tested on WHPX: max faults in PlatformPei, Haswell hangs in Linux.
-rem Extra SIMD features speed up llvmpipe compared with plain qemu64.
+rem CPU_MODEL: tested on this host under whpx (headless boot + screendump).
+rem   host    -> KVM only, QEMU errors out.
+rem   max     -> #GP in PlatformPei FeatureControl (writes MSR 0x3A).
+rem   Haswell -> firmware ok, Linux never paints (black screen).
+rem   qemu64  -> boots, but SSE2 only, so llvmpipe software GL is slow.
+rem   default -> qemu64 + SSE4.2/AVX2: GNOME paints, llvmpipe fast path.
+rem   hv_* enlightenments are optional; whpx already exposes Hyper-V CPUID.
 if not defined CPU_MODEL set "CPU_MODEL=qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt,+avx,+avx2"
 
-rem Standard VGA supplies a linear framebuffer and EDID to OVMF.
-rem With virtio, suppress the second (default) VGA adapter.
+rem GPU_DEVICE: std VGA + EDID hint. OVMF reads the EDID preferred timing
+rem and writes all four video PCDs, so Setup and the OS both get that mode.
+rem virtio-gpu-pci is NOT usable here: OVMF queries GET_DISPLAY_INFO (the
+rem real console surface, 640x480 under gtk) instead of EDID, and its GOP
+rem is BltOnly (no linear framebuffer) -> black screen once Linux starts.
 if not defined GPU_DEVICE set "GPU_DEVICE=VGA,edid=on,xres=1600,yres=900"
+rem A non-VGA device such as virtio-gpu-pci does NOT stop QEMU from adding
+rem the machine default std VGA, and then GraphicsConsoleDxe picks the std
+rem VGA GOP (1280x800 default EDID). So add "-vga none" for a virtio GPU.
 set "VGA_EXTRA="
 if /i "%GPU_DEVICE:~0,6%"=="virtio" set "VGA_EXTRA=-vga none"
 
@@ -80,10 +91,16 @@ if not defined NET_TYPE     set "NET_TYPE=user,id=net0"
 if not defined NET_DEVICE   set "NET_DEVICE=e1000,netdev=net0"
 if not defined AUDIO_DEVICE set "AUDIO_DEVICE=AC97"
 if not defined USB_TABLET   set "USB_TABLET=usb-tablet"
+rem usb-tablet is the only pointer device OVMF has a driver for
+rem (no VirtioInput driver in OvmfPkgX64.dsc), so keep -usb.
 if not defined NVME_ID      set "NVME_ID=nvm"
 if not defined NVME_SERIAL  set "NVME_SERIAL=deadbeef"
 
-rem WHPX on this host cannot execute from pflash MMIO.
+rem Firmware exposure mode:
+rem   flash = OVMF.fd as pflash (NVRAM persists), works on tcg.
+rem   bios  = OVMF.fd as rom (NVRAM volatile), required on whpx here:
+rem           fetching instructions from the pflash mmio region fails
+rem           with "Failed to emulate MMIO access".
 if not defined BOOT_MODE if /i "%ACCEL:~0,4%"=="whpx" set "BOOT_MODE=bios"
 if not defined BOOT_MODE set "BOOT_MODE=flash"
 exit /b 0
@@ -114,12 +131,14 @@ rem Pass variable names so CALL never expands the path a second time.
 setlocal EnableDelayedExpansion
 set "ITEM=!%~1!"
 set "MARK=OK"
+set "ATTR="
+for %%I in ("!ITEM!") do set "ATTR=%%~aI"
 if "%~2"=="file" (
-    if not exist "!ITEM!" set "MARK=MISSING"
-    if exist "!ITEM!\*" set "MARK=EXPECTED FILE"
+    if not defined ATTR set "MARK=MISSING"
+    if defined ATTR if /i "!ATTR:~0,1!"=="d" set "MARK=EXPECTED FILE"
 ) else (
-    if not exist "!ITEM!\*" set "MARK=CREATE ON START"
-    if exist "!ITEM!" if not exist "!ITEM!\*" set "MARK=EXPECTED DIRECTORY"
+    if not defined ATTR set "MARK=CREATE ON START"
+    if defined ATTR if /i not "!ATTR:~0,1!"=="d" set "MARK=EXPECTED DIRECTORY"
 )
 echo   [!MARK!] %~1 = "!ITEM!"
 if "!MARK!"=="OK" exit /b 0
@@ -129,10 +148,29 @@ set "CHECK_RC=1"
 exit /b 1
 
 :prepare_dirs
-for %%D in ("%HDA_DIR%" "%LOG_DIR%") do (
-    if not exist "%%~D\*" mkdir "%%~D"
-    if not exist "%%~D\*" (
-        echo ERROR: Cannot create directory "%%~D".
+for %%D in ("%HDA_DIR%" "%LOG_DIR%") do call :ensure_dir "%%~D"
+if errorlevel 1 exit /b 1
+exit /b 0
+
+:ensure_dir
+rem %%~aI gives "d----------" for a directory, "--a--------" for a file
+rem and an empty string when the path does not exist at all.
+set "ATTR="
+for %%I in ("%~1") do set "ATTR=%%~aI"
+if defined ATTR if /i not "%ATTR:~0,1%"=="d" (
+    echo ERROR: "%~1" exists but is not a directory.
+    exit /b 1
+)
+if not defined ATTR (
+    mkdir "%~1"
+    if errorlevel 1 (
+        echo ERROR: Cannot create directory "%~1".
+        exit /b 1
+    )
+    set "ATTR="
+    for %%I in ("%~1") do set "ATTR=%%~aI"
+    if not defined ATTR (
+        echo ERROR: Cannot create directory "%~1".
         exit /b 1
     )
 )
@@ -216,7 +254,7 @@ echo if not defined QEMU_ROOT set "QEMU_ROOT=!QEMU_ROOT:%%=%%%%!"
 endlocal
 echo(
 rem Reuse the documented overrides instead of maintaining two templates.
-if exist "%REPO_ROOT%\local.cfg.example.bat" findstr /b /c:":: ----" /c:":: if not defined" "%REPO_ROOT%\local.cfg.example.bat" | findstr /v /c:"QEMU_ROOT set" /c:"---- 1."
+if exist "%REPO_ROOT%\local.cfg.example.bat" findstr /b /c:":: ----" /c:":: if not defined" /c:"::      " "%REPO_ROOT%\local.cfg.example.bat" | findstr /v /c:"QEMU_ROOT set" /c:"---- 1."
 exit /b 0
 
 :help
@@ -230,4 +268,8 @@ echo   /h        Show help.
 echo Settings: environment, then local.cfg.bat, then script defaults.
 echo BOOT_MODE: bios for WHPX, flash for other accelerators by default.
 echo Use ACCEL=tcg to select software emulation.
+echo CPU_MODEL: under WHPX, max faults in PlatformPei and Haswell hangs
+echo            Linux; qemu64 plus SSE4.2/AVX2 is the working fast option.
+echo GPU_DEVICE: keep std VGA (edid=on + xres/yres). virtio-gpu-pci has
+echo            no linear framebuffer, so Linux paints black.
 exit /b 0

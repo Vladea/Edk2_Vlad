@@ -33,7 +33,10 @@
 :: ---- 3. Optional QEMU machine settings ----
 :: if not defined ACCEL        set "ACCEL=whpx,kernel-irqchip=off"
 :: if not defined CPU_MODEL    set "CPU_MODEL=qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt,+avx,+avx2"
+::      Under WHPX: max faults in PlatformPei, Haswell hangs Linux,
+::      plain qemu64 boots but llvmpipe is slow (SSE2 only).
 :: if not defined GPU_DEVICE   set "GPU_DEVICE=VGA,edid=on,xres=1600,yres=900"
+::      Keep std VGA. virtio-gpu-pci has a BltOnly GOP (no linear fb).
 :: if not defined BOOT_MODE    set "BOOT_MODE=bios"
 ::      BOOT_MODE: flash (pflash, NVRAM persists) or bios (-bios, volatile;
 ::                 default when ACCEL is whpx)
